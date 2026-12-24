@@ -1,0 +1,318 @@
+{
+  "eval_set_id": "us_flight_concierge_evalset",
+  "name": "US Flight Concierge Evaluation Suite",
+  "description": "ADK evaluation dataset covering one-way United search, multi-airline search, NYC metro disambiguation, parallel round-trip workflow, and multi-turn preference persistence.",
+  "eval_cases": [
+    {
+      "eval_id": "one_way_united_sfo_ewr",
+      "session_input": {
+        "app_name": "app",
+        "user_id": "eval_user",
+        "state": {}
+      },
+      "conversation": [
+        {
+          "invocation_id": "one_way_united_sfo_ewr_turn_1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Show me United Airlines flights from SFO to EWR on 2027-02-15"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Here are the United Airlines flights from San Francisco (SFO) to Newark (EWR) on 2027-02-15, including morning and evening non-stop options as well as a midday connecting option. Data source: synthetic schedule data."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "transfer_to_agent",
+                "args": {
+                  "agent_name": "one_way_search_agent"
+                }
+              },
+              {
+                "name": "search_flights",
+                "args": {
+                  "origin_iata": "SFO",
+                  "destination_iata": "EWR",
+                  "departure_date": "2027-02-15",
+                  "airline": "UA"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "one_way_all_airlines_den_ord",
+      "session_input": {
+        "app_name": "app",
+        "user_id": "eval_user",
+        "state": {}
+      },
+      "conversation": [
+        {
+          "invocation_id": "one_way_all_airlines_den_ord_turn_1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Find all flights from Denver to Chicago O'Hare on 2027-03-10"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Here are the available flights from Denver (DEN) to Chicago O'Hare (ORD) on 2027-03-10 across major US airlines including United, Delta, American, Southwest, JetBlue, and Alaska. Data source: synthetic schedule data."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "resolve_us_airport",
+                "args": {
+                  "query": "Denver",
+                  "role": "origin"
+                }
+              },
+              {
+                "name": "resolve_us_airport",
+                "args": {
+                  "query": "Chicago O'Hare",
+                  "role": "destination"
+                }
+              },
+              {
+                "name": "transfer_to_agent",
+                "args": {
+                  "agent_name": "one_way_search_agent"
+                }
+              },
+              {
+                "name": "search_flights",
+                "args": {
+                  "origin_iata": "DEN",
+                  "destination_iata": "ORD",
+                  "departure_date": "2027-03-10"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "ambiguous_metro_nyc",
+      "session_input": {
+        "app_name": "app",
+        "user_id": "eval_user",
+        "state": {}
+      },
+      "conversation": [
+        {
+          "invocation_id": "ambiguous_metro_nyc_turn_1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "I want to fly from New York to Los Angeles on 2027-02-20"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "The New York area is served by three major airports: JFK (John F. Kennedy International Airport), EWR (Newark Liberty International Airport), and LGA (LaGuardia Airport). Which departure airport would you prefer for your flight to Los Angeles (LAX) on 2027-02-20?"
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "resolve_us_airport",
+                "args": {
+                  "query": "New York",
+                  "role": "origin"
+                }
+              },
+              {
+                "name": "resolve_us_airport",
+                "args": {
+                  "query": "Los Angeles",
+                  "role": "destination"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "round_trip_ewr_sfo",
+      "session_input": {
+        "app_name": "app",
+        "user_id": "eval_user",
+        "state": {}
+      },
+      "conversation": [
+        {
+          "invocation_id": "round_trip_ewr_sfo_turn_1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Find round-trip United flights from EWR to SFO departing 2027-04-10 and returning 2027-04-15"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Here are the top United Airlines outbound flights from EWR to SFO on 2027-04-10, return flights from SFO to EWR on 2027-04-15, and recommended round-trip pairings with combined total fares. Data source: synthetic schedule data."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "set_trip_plan",
+                "args": {
+                  "origin_iata": "EWR",
+                  "destination_iata": "SFO",
+                  "departure_date": "2027-04-10",
+                  "return_date": "2027-04-15",
+                  "airline": "UA",
+                  "non_stop_only": false
+                }
+              },
+              {
+                "name": "transfer_to_agent",
+                "args": {
+                  "agent_name": "round_trip_workflow"
+                }
+              },
+              {
+                "name": "search_flights",
+                "args": {
+                  "origin_iata": "EWR",
+                  "destination_iata": "SFO",
+                  "departure_date": "2027-04-10",
+                  "airline": "UA",
+                  "non_stop_only": false
+                }
+              },
+              {
+                "name": "search_flights",
+                "args": {
+                  "origin_iata": "SFO",
+                  "destination_iata": "EWR",
+                  "departure_date": "2027-04-15",
+                  "airline": "UA",
+                  "non_stop_only": false
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "preferences_and_followup",
+      "session_input": {
+        "app_name": "app",
+        "user_id": "eval_user",
+        "state": {}
+      },
+      "conversation": [
+        {
+          "invocation_id": "preferences_and_followup_turn_1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "My home airport is EWR and I prefer United Airlines."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "I have saved your preferences: Newark Liberty International Airport (EWR) as your home airport and United Airlines (UA) as your preferred airline."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "save_user_preferences",
+                "args": {
+                  "home_airport_iata": "EWR",
+                  "preferred_airline": "UA"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "invocation_id": "preferences_and_followup_turn_2",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Find flights to Miami on 2027-05-01"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Using your saved home airport EWR and preferred airline United Airlines, here are the flights from Newark (EWR) to Miami (MIA) on 2027-05-01. Data source: synthetic schedule data."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "resolve_us_airport",
+                "args": {
+                  "query": "Miami",
+                  "role": "destination"
+                }
+              },
+              {
+                "name": "transfer_to_agent",
+                "args": {
+                  "agent_name": "one_way_search_agent"
+                }
+              },
+              {
+                "name": "search_flights",
+                "args": {
+                  "origin_iata": "EWR",
+                  "destination_iata": "MIA",
+                  "departure_date": "2027-05-01",
+                  "airline": "UA"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
